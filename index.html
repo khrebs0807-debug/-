@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일본 애니메이션의 성장과 문화적 특징</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #050505;
+            color: #e5e5e5;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        .serif-font { font-family: 'Noto Serif KR', serif; }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff4d4d);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        #trail-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.8;
+        }
+
+        .sword-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff4d4d, #f9cb28, transparent);
+            box-shadow: 0 0 10px #ff4d4d;
+            margin: 2rem auto;
+            width: 80%;
+        }
+
+        .focusable {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 77, 77, 0.1);
+        }
+        .focused-element {
+            position: relative;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 0 40px rgba(255, 77, 77, 0.5);
+            border: 1px solid #ff4d4d !important;
+            transform: scale(1.02);
+        }
+
+        .image-placeholder {
+            background-color: #111;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* 이미지 대체 텍스트가 화면에 직접 보이지 않도록 처리 */
+            text-indent: -9999px;
+        }
+
+        #progress-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+        }
+        #progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #ff4d4d, #f9cb28);
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .group:hover .video-overlay {
+            opacity: 1;
+        }
+
+        /* 헤더 배경 이미지 대체 텍스트 숨김 처리 */
+        .header-bg-img {
+            text-indent: -9999px;
+            color: transparent;
+        }
+    </style>
+</head>
+<body onclick="clearFocus(event)">
+
+    <canvas id="trail-canvas"></canvas>
+    <div id="particles-container"></div>
+
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- 페이지 1: 제목 및 제작의도 -->
+    <header id="header" class="h-screen flex flex-col items-center justify-center text-center px-4 relative">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-[#050505]"></div>
+            <!-- alt 텍스트가 보이지 않도록 클래스 추가 및 텍스트 투명화 -->
+            <img src="https://images.unsplash.com/photo-1528164344705-4754268799ce?auto=format&fit=crop&q=80&w=2000" alt="" class="header-bg-img w-full h-full object-cover">
+        </div>
+        <div class="relative z-10 focusable p-12 rounded-lg bg-black/40 backdrop-blur-md" onclick="setFocus(event, this)">
+            <p class="text-red-500 tracking-[0.4em] font-bold mb-4 uppercase text-sm">Culture Discovery</p>
+            <h1 class="text-5xl md:text-8xl font-bold serif-font mb-6 gradient-text tracking-tighter italic">일본 애니의 성장과<br>문화적 특징</h1>
+            <div class="sword-line"></div>
+            <p class="text-xl md:text-2xl text-gray-300 font-light max-w-3xl mx-auto leading-relaxed mt-8">
+                <span class="text-red-500 font-bold border-b border-red-500/50">제작 의도:</span> 일본 애니메이션의 역사적 성장 과정을 살피고, 작품 속에 투영된 일본 고유의 문화와 특징들을 깊이 있게 전달하기 위해 제작되었습니다.
+            </p>
+        </div>
+    </header>
+
+    <!-- 페이지 2: 일본 애니메이션의 역사적 성장 (3가지 배경) -->
+    <section id="history" class="py-24 max-w-6xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-4xl font-bold mb-4 serif-font">일본 애니메이션의 역사적 성장 배경</h2>
+            <div class="w-12 h-1 bg-red-600 mx-auto"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 mb-24">
+            <div class="bg-zinc-900/80 p-8 rounded-xl focusable reveal border-b-4 border-red-600" onclick="setFocus(event, this)">
+                <h3 class="text-xl font-bold mb-4 text-white">1. 서양 활동 사진의 유입</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    20세기 초, 서양에서 들어온 '활동 사진' 기술이 일본 만화 기법과 결합하며 애니메이션이라는 새로운 예술 장르가 탄생하는 직접적인 계기가 되었습니다.
+                </p>
+            </div>
+            <div class="bg-zinc-900/80 p-8 rounded-xl focusable reveal border-b-4 border-yellow-500" onclick="setFocus(event, this)" style="transition-delay: 0.1s;">
+                <h3 class="text-xl font-bold mb-4 text-white">2. 경제 성장과 함께한 발전</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    한국전쟁 이후 일본의 급격한 경제 성장기 동안 TV가 널리 보급되었고, 이를 바탕으로 애니메이션 산업은 대중문화의 주류로 자리잡으며 함께 성장했습니다.
+                </p>
+            </div>
+            <div class="bg-zinc-900/80 p-8 rounded-xl focusable reveal border-b-4 border-orange-500" onclick="setFocus(event, this)" style="transition-delay: 0.2s;">
+                <h3 class="text-xl font-bold mb-4 text-white">3. 1960년대 이후 만화 분업화</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    1960년대 이후 제작 시스템이 전문적으로 분업화되면서 작품의 질이 비약적으로 향상되었고, 산업 전반이 대규모로 도약하며 세계적인 경쟁력을 갖추게 되었습니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- 과거/현재 차이점 및 이미지 비교 -->
+        <div class="reveal bg-zinc-900/50 p-10 rounded-2xl border border-white/5 mb-24">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6 focusable" onclick="setFocus(event, this)">
+                    <h3 class="text-3xl font-bold serif-font text-red-500 italic">과거와 현재의 차이점</h3>
+                    <p class="text-gray-400 leading-relaxed text-lg">
+                        과거의 애니메이션은 아날로그 작화 특유의 정교함과 고전적인 서사가 매력이었다면, 현재는 디지털 기술을 통한 극강의 연출과 화려한 미장센이 특징입니다.
+                    </p>
+                    <p class="text-xl text-white italic border-l-4 border-red-600 pl-4 py-2 bg-red-600/5">
+                        "이러한 발전의 흐름 속에서, 요즘 인기 있는 <span class="text-yellow-500 font-bold">'귀멸의 칼날'</span>이라는 애니메이션으로 소개하고 싶었습니다."
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="group relative">
+                        <div class="image-placeholder h-52 focusable" onclick="setFocus(event, this)">
+                            <img src="https://i.namu.wiki/i/pzvw2Om8HdHisqINXzuXbCpThWptFZoLEGioqmh0dWSz7uu12YknResfptw-Zke_Z-bytzU4toEs3qQ7gvI6Nw.webp" alt="">
+                            <a href="https://www.youtube.com/watch?v=pi4mY-Kv8Bg" target="_blank" class="video-overlay">
+                                <i class="fa-solid fa-play text-white text-3xl"></i>
+                            </a>
+                        </div>
+                        <p class="text-center text-xs font-bold mt-3 text-gray-500 tracking-widest uppercase">과거: 드래곤볼</p>
+                    </div>
+                    <div class="group relative">
+                        <div class="image-placeholder h-52 focusable" onclick="setFocus(event, this)">
+                            <img src="https://shop4.daumcdn.net/thumb/R500x500/?fname=http%3A%2F%2Fshop4.daumcdn.net%2Fshophow%2Fp%2FZ33129822113.jpg%3Fut%3D20250902171916" alt="">
+                            <a href="https://www.youtube.com/watch?v=Oe4XqHv6fR0" target="_blank" class="video-overlay">
+                                <i class="fa-solid fa-play text-white text-3xl"></i>
+                            </a>
+                        </div>
+                        <p class="text-center text-xs font-bold mt-3 text-red-500 tracking-widest uppercase">현재: 귀멸의 칼날</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 페이지 3: 귀멸의 칼날 포스터 및 사회적 분석 -->
+    <section id="analysis" class="py-24 bg-zinc-900/20">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center px-6">
+            <div class="relative group reveal">
+                <div class="image-placeholder min-h-[550px] border-2 border-red-600/20 focusable" onclick="setFocus(event, this)">
+                    <img src="https://i.namu.wiki/i/ne9LAq2mN1FAiYfmNNweKVLqfWhbNijT6NA8PFH17C7lhlo-1cV8Ay5iZIRuj8Bmscg7LxTOH5N0eU5V7Oj6wA.webp" alt="">
+                    <a href="https://www.youtube.com/watch?v=a_T1o4FWAYo" target="_blank" class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div class="bg-red-600 p-6 rounded-full transform group-hover:scale-110 transition-transform shadow-2xl">
+                            <i class="fa-solid fa-play text-3xl text-white"></i>
+                        </div>
+                    </a>
+                </div>
+                <p class="text-center mt-4 text-red-500 text-sm font-bold">포스터를 누르면 약 1분 분량의 영상이 나옵니다.</p>
+            </div>
+            <div class="space-y-8 focusable reveal" onclick="setFocus(event, this)">
+                <h2 class="text-5xl font-bold serif-font text-red-600 italic">작품의 사회적 분석</h2>
+                <div class="h-1 w-20 bg-red-600"></div>
+                <div class="space-y-6 text-lg leading-relaxed text-gray-300">
+                    <p>
+                        귀멸의 칼날은 <span class="text-white font-bold">다이쇼 시대를 배경으로 일본의 전통 문화와 사회적 가치관</span>을 보여주는 작품이다. 귀살대의 모습에는 공동체를 위해 희생하는 <span class="text-yellow-500 font-bold">일본의 무사 정신과 책임의식</span>이 드러난다.
+                    </p>
+                    <p>
+                        또한 탄지로가 가족을 지키려는 행동을 통해 <span class="text-white font-bold">가족 중심적 가치관</span>이 강조된다. 또 작품 속 기모노와 일본식 가옥, 그리고 기차와 같은 근대 문물의 공존은 <span class="text-white font-bold">전통과 근대가 함께 존재하던 일본 사회의 변화</span>를 나타낸다.
+                    </p>
+                    <p class="text-xl font-bold text-red-500 italic">
+                        "이처럼 귀멸의 칼날은 일본 문화와 사회적 특징을 자연스럽게 담아낸 작품이다."
+                    </p>
+                </div>
+                <div class="p-8 bg-zinc-800/40 rounded-xl border-l-4 border-yellow-500 shadow-xl">
+                    <p class="italic text-gray-400">다이쇼 로망 속에서 피어난 전통과 근대의 조화로운 서사 분석</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 페이지 4: 장면별 일본 문화 분석 -->
+    <section id="culture-detail" class="py-32 max-w-5xl mx-auto px-6">
+        <div class="text-center mb-24 reveal">
+            <h2 class="text-4xl font-bold mb-4 serif-font gradient-text italic">애니메이션 속 일본 문화 분석</h2>
+            <p class="text-gray-500">장면을 통해 살펴보는 일본의 전통과 생활상</p>
+        </div>
+
+        <div class="space-y-40">
+            <!-- 1. 도시락 문화 -->
+            <div class="grid md:grid-cols-2 gap-12 items-center reveal">
+                <div class="image-placeholder h-[400px] focusable" onclick="setFocus(event, this)">
+                    <img src="https://mblogthumb-phinf.pstatic.net/MjAyMTA0MjZfODEg/MDAxNjE5MzY1Mzg1Njc2.EVnLQECHsbTjAF-2K3TbacBkivK-L8heJCd38_PAQSYg.P6oocV3kNskP5u4OU7vUpF9sDgQo9YcfPrJo1KO-5jQg.GIF.badtutle124/%EC%9A%B0%EB%A7%88%EC%9D%B4.gif?type=w800" alt="">
+                </div>
+                <div class="focusable p-6" onclick="setFocus(event, this)">
+                    <h3 class="text-2xl font-bold text-yellow-500 mb-4 serif-font">01. 렌고쿠의 도시락</h3>
+                    <p class="text-xl text-gray-400 leading-relaxed">
+                        렌고쿠가 열차에서 도시락을 먹는 장면을 통해 일본의 음식문화에서 <span class="text-white font-bold">도시락 문화</span>가 있었다는 것을 알 수 있다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. 기모노 전통의상 -->
+            <div class="grid md:grid-cols-2 gap-12 items-center md:flex-row-reverse reveal">
+                <div class="md:order-2 image-placeholder h-[400px] focusable" onclick="setFocus(event, this)">
+                    <img src="https://img.onnada.com/2022/0110/662034559_e9c593df_467466.gif" alt="">
+                </div>
+                <div class="md:order-1 focusable p-6" onclick="setFocus(event, this)">
+                    <h3 class="text-2xl font-bold text-yellow-500 mb-4 serif-font">02. 네즈코의 기모노</h3>
+                    <p class="text-xl text-gray-400 leading-relaxed text-right md:text-left">
+                        <span class="text-white font-bold">기모노</span>는 겨울, 가을에 입고 격식을 차릴 때 입는다. 일본의 전통의상을 알 수 있다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. 신토 사상 -->
+            <div class="grid md:grid-cols-2 gap-12 items-center reveal">
+                <div class="image-placeholder h-[400px] focusable" onclick="setFocus(event, this)">
+                    <img src="https://img.onnada.com/2021/1108/662034559_72e8819c_638517.gif" alt="">
+                </div>
+                <div class="focusable p-6" onclick="setFocus(event, this)">
+                    <h3 class="text-2xl font-bold text-yellow-500 mb-4 serif-font">03. 탄지로의 호흡</h3>
+                    <p class="text-xl text-gray-400 leading-relaxed">
+                        탄지로가 물의 호흡을 사용하는 장면에서 자연과 조화를 중시하는 일본의 전통사상(<span class="text-white font-bold">신토사상</span>)을 반영하는 것을 알 수 있다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. 존칭어 사마 -->
+            <div class="grid md:grid-cols-2 gap-12 items-center md:flex-row-reverse reveal">
+                <div class="md:order-2 image-placeholder h-[400px] focusable" onclick="setFocus(event, this)">
+                    <img src="https://img.onnada.com/2023/0605/662034559_d1e3b5eb_029744.gif" alt="">
+                </div>
+                <div class="md:order-1 focusable p-6" onclick="setFocus(event, this)">
+                    <h3 class="text-2xl font-bold text-yellow-500 mb-4 serif-font">04. 존칭어 '사마'</h3>
+                    <p class="text-xl text-gray-400 leading-relaxed text-right md:text-left">
+                        여기서 이 <span class="text-white font-bold">사마</span>는 상대방을 아주 높일 때 쓰는 일본의 생활 언어이다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-24 bg-zinc-950 text-center border-t border-red-900/20">
+        <h2 class="serif-font text-2xl gradient-text italic mb-6">일본 애니메이션의 성장과 문화적 특징</h2>
+        <p class="text-gray-700 text-xs tracking-[0.5em] uppercase">Anime Culture Analysis Project</p>
+    </footer>
+
+    <script>
+        // 흩날리는 꽃잎 효과
+        const container = document.getElementById('particles-container');
+        const particleTypes = ['🌸', '✨'];
+        for(let i=0; i<20; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = particleTypes[Math.floor(Math.random()*particleTypes.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = '-20px';
+            p.style.animationDuration = (Math.random() * 5 + 7) + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            p.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            p.style.opacity = Math.random() * 0.3;
+            container.appendChild(p);
+        }
+
+        // 마우스 효과 (검기 궤적 효과 강화 버전)
+        const canvas = document.getElementById('trail-canvas');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        window.dispatchEvent(new Event('resize'));
+
+        window.addEventListener('mousemove', (e) => {
+            points.push({ 
+                x: e.clientX, 
+                y: e.clientY, 
+                age: 0,
+                color: Math.random() > 0.5 ? '#ff4d4d' : '#f9cb28'
+            });
+        });
+
+        function animateTrail() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (points.length > 1) {
+                for(let i=1; i<points.length; i++) {
+                    const p1 = points[i-1];
+                    const p2 = points[i];
+                    const opacity = 1 - (p2.age / 20);
+                    
+                    ctx.beginPath();
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = p2.color;
+                    ctx.strokeStyle = p2.color;
+                    ctx.globalAlpha = opacity;
+                    ctx.lineWidth = 4 * (1 - p2.age / 20);
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                    
+                    p1.age += 0.5;
+                }
+            }
+            
+            points = points.filter(p => p.age < 20);
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        function setFocus(e, el) {
+            e.stopPropagation();
+            document.querySelectorAll('.focused-element').forEach(f => f.classList.remove('focused-element'));
+            document.body.style.backgroundColor = '#000';
+            el.classList.add('focused-element');
+        }
+        function clearFocus() {
+            document.querySelectorAll('.focused-element').forEach(f => f.classList.remove('focused-element'));
+            document.body.style.backgroundColor = '#050505';
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight - 80) el.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
